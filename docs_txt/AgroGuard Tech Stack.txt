@@ -1,0 +1,264 @@
+﻿AgroGuard AI â€“ Technology Stack Documentation
+
+1. STACK OVERVIEW
+Last Updated: 2026-02-15Version: 1.0App Type: Android Mobile Application (Offline-first AI)Scale: MVP â†’ Hackathon Production DemoTeam Size: 5 DevelopersArchitecture Type: Hybrid Edge + CloudPattern: MVVM (Frontend), Modular Service Architecture (Backend)Deployment: Hybrid (On-device inference + Free Cloud API)
+
+Architecture Justification
+We are using a Hybrid Edge + Cloud architecture because:
+Core detection must work offline (rural reliability)
+Risk prediction requires environmental + weather data
+Advisory generation may use Gemini API (cloud-based)
+Judges value real-world deployability
+
+2. FRONTEND STACK (Android App)
+
+Core Framework
+Framework: Expo (React Native Managed Workflow)
+Version: Expo SDK 50.0.0
+Documentation: https://docs.expo.dev/
+License: MIT
+Reason:
+Fast development
+OTA updates
+Strong Android support
+Simplifies camera & permissions
+
+
+React Native Core
+React Native Version: 0.73.4
+Documentation: https://reactnative.dev/docs/getting-started
+
+Language
+TypeScript Version: 5.3.3
+Documentation: https://www.typescriptlang.org/docs/
+Strict Mode: Enabled
+Reason:
+Prevent runtime bugs
+Better model interface typing
+
+Navigation
+Library: @react-navigation/native
+Version: 6.1.9
+Stack Navigator: @react-navigation/native-stack 6.9.17
+Documentation: https://reactnavigation.org/docs/getting-started
+Reason:
+Stable
+Deep link support
+Android optimized
+
+State Management
+Library: Zustand
+Version: 4.4.7
+Documentation: https://github.com/pmndrs/zustand
+Reason:
+Lightweight
+Minimal boilerplate
+Good for offline cache state
+Alternatives Rejected:
+Redux Toolkit â†’ Too heavy
+Context API â†’ Performance concerns
+
+HTTP Client
+Library: Axios
+Version: 1.6.5
+Documentation: https://axios-http.com/docs/intro
+Reason:
+Interceptors for offline queue
+Better error handling
+
+Camera & Media
+Library: expo-camera
+Version: 14.0.6
+Documentation: https://docs.expo.dev/versions/latest/sdk/camera/
+
+Location
+Library: expo-location
+Version: 16.1.0
+Documentation: https://docs.expo.dev/versions/latest/sdk/location/
+
+Offline Storage
+Library: @react-native-async-storage/async-storage
+Version: 1.21.0
+Documentation: https://react-native-async-storage.github.io/async-storage/
+
+Network Detection
+Library: @react-native-community/netinfo
+Version: 11.1.0
+Documentation: https://github.com/react-native-netinfo/react-native-netinfo
+
+On-Device ML Inference
+Library: onnxruntime-react-native
+Version: 1.17.1
+Documentation: https://onnxruntime.ai/docs/tutorials/mobile/
+Reason:
+Lightweight
+Runs ONNX models
+Android optimized
+Alternative Rejected:
+TensorFlow Lite â†’ Larger binary size
+
+3. BACKEND STACK
+
+Runtime
+Node.js Version: 20.11.0 LTS
+Documentation: https://nodejs.org/en/docs
+
+Framework
+Framework: FastAPI
+Version: 0.109.0
+Python Version: 3.11.7
+Documentation: https://fastapi.tiangolo.com/
+Reason:
+High performance
+Auto-generated API docs
+Good for ML services
+
+ML Backend
+Framework: PyTorch
+Version: 2.1.2
+Documentation: https://pytorch.org/docs/stable/index.html
+
+Weather API
+Provider: OpenWeather API
+API Version: 2.5
+Documentation: https://openweathermap.org/api
+
+LLM Advisory
+Provider: Google Gemini API
+SDK: @google/generative-ai 0.2.0
+Documentation: https://ai.google.dev/docs
+
+Database
+Database: PostgreSQL
+Version: 16.1
+Documentation: https://www.postgresql.org/docs/
+
+ORM
+ORM: Prisma
+Version: 5.8.1
+Documentation: https://www.prisma.io/docs
+
+Caching
+System: Redis
+Version: 7.2.4
+Use Case:
+Risk score caching (TTL 30 min)
+
+
+
+
+
+4. DEVOPS & INFRASTRUCTURE
+
+Version Control
+Git
+GitHub
+Branching:
+main
+develop
+feature/*
+hotfix/*
+
+CI/CD
+GitHub Actions
+Checks:
+Lint
+Type check
+Build
+
+Hosting
+Backend:
+Railway
+Documentation: https://railway.app/docs
+Database:
+Railway PostgreSQL
+
+Monitoring
+Sentry
+Version: @sentry/react-native 5.16.0
+Docs: https://docs.sentry.io/platforms/react-native/
+
+
+5. ENVIRONMENT VARIABLES
+# Backend
+DATABASE_URL=""
+OPENWEATHER_API_KEY=""
+GEMINI_API_KEY=""
+REDIS_URL=""
+JWT_SECRET=""
+
+# Frontend
+EXPO_PUBLIC_API_URL=""
+EXPO_PUBLIC_ENVIRONMENT="development"
+
+6. PACKAGE.JSON SCRIPTS (Frontend)
+{
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "build": "expo build:android",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit"
+  }
+}
+
+7. DEPENDENCIES LOCK
+Frontend
+{
+  "expo": "50.0.0",
+  "react": "18.2.0",
+  "react-native": "0.73.4",
+  "@react-navigation/native": "6.1.9",
+  "@react-navigation/native-stack": "6.9.17",
+  "zustand": "4.4.7",
+  "axios": "1.6.5",
+  "expo-camera": "14.0.6",
+  "expo-location": "16.1.0",
+  "@react-native-async-storage/async-storage": "1.21.0",
+  "@react-native-community/netinfo": "11.1.0",
+  "onnxruntime-react-native": "1.17.1",
+  "@sentry/react-native": "5.16.0",
+  "typescript": "5.3.3"
+}
+
+Backend
+{
+  "fastapi": "0.109.0",
+  "uvicorn": "0.27.0",
+  "torch": "2.1.2",
+  "prisma": "5.8.1",
+  "psycopg2-binary": "2.9.9",
+  "redis": "5.0.1",
+  "@google/generative-ai": "0.2.0"
+}
+
+8. SECURITY CONSIDERATIONS
+Authentication:
+JWT expiry: 15 min
+Refresh token: 7 days
+Rate Limiting:
+100 API requests/min per IP
+5 risk recalculations/min
+Data Protection:
+HTTPS enforced
+Location stored locally
+No raw image storage server-side
+
+9. VERSION UPGRADE POLICY
+Major:
+Quarterly review
+Test in staging
+Minor:
+Monthly patch review
+Security:
+Weekly dependency audit
+Rollback:
+Git tag stable versions
+
+What This Does
+Locks every version
+Prevents â€œlatestâ€ hallucination
+Defines hybrid architecture
+Hackathon deploy-ready
+Real-world production capable
+

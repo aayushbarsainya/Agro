@@ -1,0 +1,345 @@
+﻿AgroGuard AI â€“ Backend Architecture & Database Schema
+
+1. BACKEND ARCHITECTURE OVERVIEW
+Version: 1.0Architecture Pattern: Modular Monolithic (Service-Oriented)Framework: FastAPI 0.109.0Database: PostgreSQL 16.1ORM: Prisma 5.8.1Cache Layer: Redis 7.2.4API Versioning: /api/v1/
+
+Architecture Principles
+Business logic separated from API routes
+Database schema NOT exposed directly
+Risk engine isolated as service layer
+Advisory generation abstracted
+No heavy ML inference required server-side for MVP
+All APIs RESTful and stateless
+
+2. SYSTEM COMPONENTS
+Client (Expo App)
+â”‚
+â”œâ”€â”€ Local ONNX Model (offline inference)
+â”‚
+â””â”€â”€ Backend (FastAPI)
+    â”œâ”€â”€ Risk Engine Service
+    â”œâ”€â”€ Weather Service
+    â”œâ”€â”€ Advisory Service (Gemini)
+    â”œâ”€â”€ Prediction Logging Service
+    â””â”€â”€ Authentication Middleware
+
+
+
+3. DATABASE SCHEMA
+
+3.1 Users Table
+Field
+Type
+Constraints
+id
+UUID
+Primary Key
+device_id
+VARCHAR(255)
+Unique, Required
+preferred_language
+VARCHAR(10)
+Default: "en"
+created_at
+TIMESTAMP
+Default: now()
+updated_at
+TIMESTAMP
+Auto-update
+Notes:
+No password (local login system for MVP store the username and password and take input from user later regarding area locality weather conditions patterns of planting land parcel area etc to use for prediction later on tne server side)
+Device-based identification only
+
+3.2 Crops Table
+Field
+Type
+Constraints
+id
+UUID
+Primary Key
+name
+VARCHAR(100)
+Required
+scientific_name
+VARCHAR(150)
+Optional
+created_at
+TIMESTAMP
+Default
+Pre-seeded values:
+Rice
+Wheat
+Tomato
+Maize
+
+3.3 Predictions Table
+Field
+Type
+Constraints
+id
+UUID
+Primary Key
+user_id
+UUID
+Foreign Key â†’ Users
+crop_id
+UUID
+Foreign Key â†’ Crops
+disease_name
+VARCHAR(150)
+Required
+confidence_score
+FLOAT
+Range 0â€“1
+risk_level
+VARCHAR(20)
+ENUM (Low, Moderate, High)
+location_lat
+FLOAT
+Nullable
+location_lng
+FLOAT
+Nullable
+created_at
+TIMESTAMP
+Default
+Indexes:
+user_id
+created_at
+crop_id
+
+3.4 WeatherSnapshots Table
+Field
+Type
+Constraints
+id
+UUID
+Primary Key
+location_lat
+FLOAT
+Required
+location_lng
+FLOAT
+Required
+temperature
+FLOAT
+Required
+humidity
+FLOAT
+Required
+rainfall
+FLOAT
+Nullable
+fetched_at
+TIMESTAMP
+Required
+Cache TTL:
+30 minutes
+
+
+
+
+3.5 RiskScores Table
+Field
+Type
+Constraints
+id
+UUID
+Primary Key
+user_id
+UUID
+Foreign Key
+crop_id
+UUID
+Foreign Key
+risk_level
+VARCHAR(20)
+ENUM
+score_numeric
+FLOAT
+0â€“100
+generated_at
+TIMESTAMP
+Default
+
+3.6 AdvisoryLogs Table
+Field
+Type
+Constraints
+id
+UUID
+Primary Key
+prediction_id
+UUID
+Foreign Key
+advisory_text
+TEXT
+Required
+source
+VARCHAR(20)
+ENUM (Rule, Gemini)
+generated_at
+TIMESTAMP
+Default
+
+4. ENTITY RELATIONSHIPS (ERD)
+Users (1) â”€â”€â”€â”€ (M) Predictions
+Crops (1) â”€â”€â”€â”€ (M) Predictions
+Predictions (1) â”€â”€â”€â”€ (1) AdvisoryLogs
+Users (1) â”€â”€â”€â”€ (M) RiskScores
+Crops (1) â”€â”€â”€â”€ (M) RiskScores
+
+
+
+
+5. API CONTRACTS
+All endpoints prefixed with:
+/api/v1/
+
+5.1 Health Check
+GET /health
+Response:
+{
+  "status": "ok"
+}
+
+5.2 Fetch Weather
+GET /weather
+Query Params:
+lat
+lng
+Response:
+{
+  "temperature": 29.4,
+  "humidity": 82,
+  "rainfall": 3.2
+}
+Error:
+400 if lat/lng missing
+503 if weather API fails
+
+5.3 Generate Risk Score
+POST /risk
+Body:
+{
+  "user_id": "",
+  "crop_id": "",
+  "disease_name": "",
+  "confidence_score": 0.87,
+  "location": { "lat": 19.1, "lng": 73.2 }
+}
+Response:
+{
+  "risk_level": "High",
+  "score_numeric": 78
+}
+Validation:
+confidence_score must be between 0â€“1
+crop_id must exist
+
+5.4 Generate Advisory
+POST /advisory
+Body:
+{
+  "prediction_id": "",
+  "risk_level": "High",
+  "weather_data": {...}
+}
+Response:
+{
+  "advisory_text": "...",
+  "source": "Gemini"
+}
+Fallback:
+If Gemini fails â†’ rule-based advisory
+
+
+5.5 Log Prediction
+POST /prediction/log
+Stores prediction for history.
+
+6. AUTHENTICATION LOGIC
+MVP Strategy: Device-based identity
+Flow:
+App generates UUID on first launch
+UUID sent with every request
+Backend associates device_id with user record
+No:
+Email login
+Password
+OAuth
+
+7. RISK ENGINE BUSINESS LOGIC
+Simplified Rule Engine:
+IF confidence_score > 0.7
+AND humidity > 75
+AND temperature BETWEEN 25 AND 32
+THEN risk_level = "High"
+
+ELSE IF confidence_score > 0.5
+THEN risk_level = "Moderate"
+
+ELSE risk_level = "Low"
+Risk must:
+Always produce output
+Never return null
+
+
+8. VALIDATION RULES
+confidence_score â†’ float 0â€“1
+temperature â†’ -10 to 60
+humidity â†’ 0â€“100
+lat â†’ -90 to 90
+lng â†’ -180 to 180
+crop_id must exist
+All invalid inputs return 400.
+
+9. ERROR HANDLING STRATEGY
+400 â€“ Validation Error
+Response:
+{
+  "error": "Invalid confidence_score"
+}
+
+500 â€“ Internal Error
+Response:
+{
+  "error": "Internal server error"
+}
+Logged internally.
+
+503 â€“ External API Failure
+Return cached weather if available.
+
+10. API VERSIONING STRATEGY
+Current:
+/api/v1/
+Future:
+v2 for ML scoring improvements
+Maintain backward compatibility
+
+11. SECURITY
+HTTPS required
+Rate limit: 100 requests/min/IP
+Input validation enforced
+No image storage server-side
+No PII stored except device_id
+
+12. DATA MIGRATION STRATEGY
+Prisma Migrate
+Schema changes require migration file
+Rollback supported
+
+13. BACKUP POLICY
+Daily database snapshot
+Redis cache not persisted
+Hackathon: manual snapshot before demo
+
+What This Does
+Defines every table
+Defines every endpoint
+Prevents CRUD hallucination
+Locks risk logic
+Clean business abstraction
+Hackathon-safe architecture
+

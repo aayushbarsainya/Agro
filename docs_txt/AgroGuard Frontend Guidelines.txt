@@ -1,0 +1,263 @@
+﻿AgroGuard AI â€“ Frontend Design System
+
+1. DESIGN PRINCIPLES
+Core Philosophy
+Minimal
+High contrast
+Action-first
+Risk-centric visual hierarchy
+Farmer-friendly (large touch targets, simple language)
+Design Goals
+One primary action per screen
+No clutter
+Clear risk communication
+Consistent spacing system
+Accessibility first
+
+2. DESIGN TOKENS
+
+2.1 Color System
+Primary Colors
+Token
+Hex
+Usage
+Primary Green
+#2E7D32
+Main buttons, active states
+Dark Green
+#1B5E20
+Headers, emphasis
+Light Green
+#C8E6C9
+Background highlights
+
+Risk Colors
+Risk Level
+Color
+Hex
+Usage
+Low
+Green
+#43A047
+Risk badge
+Moderate
+Orange
+#FB8C00
+Warning
+High
+Red
+#E53935
+Critical alerts
+
+Neutral Colors
+Token
+Hex
+Usage
+Background
+#F9FAFB
+
+Card Background
+#FFFFFF
+
+Border
+#E0E0E0
+
+Text Primary
+#1A1A1A
+
+Text Secondary
+#6B7280
+
+
+2.2 Typography
+Font Family
+Primary: Inter
+Fallback: System default
+
+Font Scale
+Style
+Size
+Weight
+Usage
+H1
+24px
+700
+Page Title
+H2
+20px
+600
+Section Title
+Body
+16px
+400
+Normal text
+Caption
+13px
+400
+Secondary text
+Button
+16px
+600
+CTA buttons
+
+2.3 Spacing System
+Base Unit: 8px
+Token
+Value
+xs
+4px
+sm
+8px
+md
+16px
+lg
+24px
+xl
+32px
+All spacing must use this scale only.
+
+2.4 Border Radius
+Token
+Value
+Small
+6px
+Medium
+12px
+Large
+20px
+Cards â†’ MediumButtons â†’ Large
+
+3. CORE COMPONENTS
+
+3.1 Primary Button
+Usage
+Main action on screen
+Variants
+Solid
+Disabled
+Loading
+Code Example
+<TouchableOpacity
+  style={styles.primaryButton}
+  disabled={loading}
+>
+  {loading ? <ActivityIndicator color="#fff" /> : <Text>Take Picture</Text>}
+</TouchableOpacity>
+
+3.2 Risk Badge
+Usage
+Show Low / Moderate / High risk
+Color Logic
+Low â†’ #43A047
+Moderate â†’ #FB8C00
+High â†’ #E53935
+<View style={[styles.riskBadge, { backgroundColor: riskColor }]}>
+  <Text style={styles.riskText}>High Risk</Text>
+</View>
+
+3.3 Card Component
+Used for:
+Risk summary
+Prediction result
+Advisory
+Properties:
+Background: White
+Border radius: 12px
+Shadow: Subtle
+Padding: 16px
+
+3.4 Camera Capture Button
+Circular
+72px diameter
+Primary green
+Shadow elevation
+
+3.5 Input Field
+Used for:
+Calculator
+Manual location
+Validation:
+Inline error
+Red border on invalid
+
+4. SCREEN STRUCTURE GUIDELINES
+
+Dashboard Layout
+Structure:
+Risk Card (Top)
+Take Picture CTA
+Insights Section
+History Shortcut
+Only 4 vertical sections allowed.
+
+Result Screen Layout
+Image preview
+Disease name + confidence
+Risk badge
+Advisory
+Recheck button
+
+5. ACCESSIBILITY GUIDELINES
+Minimum text size: 14px
+Contrast ratio â‰¥ 4.5:1
+Buttons minimum height: 48px
+Touch targets minimum 44x44dp
+Screen reader labels required
+Example:
+accessibilityLabel="Take picture of crop"
+
+6. STATE VARIANTS
+Every screen must support:
+Loading
+Error
+Empty
+Success
+Offline
+
+Loading State
+Spinner
+Text: â€œAnalyzing cropâ€¦â€
+
+Offline Banner
+Fixed at top:
+Yellow background
+Text: â€œOffline Mode Activeâ€
+
+7. ANIMATIONS
+Transition:
+Fade in: 250ms
+Button Press:
+Scale 0.95
+Duration: 100ms
+Modal:
+Slide up 200ms
+
+8. ICONOGRAPHY
+Use:
+Lucide icons (expo-compatible)
+Size:
+Standard: 24px
+Large: 32px
+
+9. DESIGN CONSTRAINTS
+Strictly prohibited:
+Dark mode (MVP)
+Gradient backgrounds
+Heavy shadows
+Multi-color CTA buttons
+More than 1 primary CTA per screen
+
+10. BRAND IDENTITY
+Tone:
+Intelligent
+Trustworthy
+Simple
+Agricultural-focused
+Tagline (Optional UI Footer):â€œPredict. Prevent. Protect.â€
+
+ðŸ”¥ What This Achieves
+Visual consistency
+Risk-centric design
+Clean demo-ready UI
+Zero UI hallucination from AI
+

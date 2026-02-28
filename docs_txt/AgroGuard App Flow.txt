@@ -1,0 +1,328 @@
+﻿AgroGuard AI â€“ Application Flow & Navigation Documentation
+
+Application Flow Documentation
+App Name: AgroGuard Platform: Android (Expo React Native)Primary Mode: Offline-first with hybrid online intelligence
+
+1. ENTRY POINTS
+Primary Entry Points
+1. App Launch (Cold Start)
+User taps AgroGuard AI icon
+Splash screen appears (â‰¤2 seconds)
+App checks:
+Internet availability
+Model readiness
+Location permission status
+Redirect logic:
+First-time user â†’ Onboarding
+Returning user â†’ Dashboard
+
+2. Push Notification (Risk Alert)
+Trigger: Risk score â‰¥ Moderate
+Opens directly to:
+Risk Details Screen
+If user not onboarded â†’ Redirect to Onboarding first
+
+3. Deep Link (Future Support)
+Example: agrioguard://diagnosis?id=123
+Opens specific prediction history item
+If offline and data not cached â†’ Show â€œData unavailable offlineâ€
+
+Secondary Entry Points
+4. Manual App Reopen After Offline Use
+App restores:
+Last screen
+Cached predictions
+Unsynced data queue
+
+2. CORE USER FLOWS
+
+FLOW 1: User Onboarding
+Goal: Configure language, crop preference, permissionsEntry Point: First app launchFrequency: Once per install
+HAPPY PATH
+Step 1 â€“ Language Selection Screen
+Elements:
+Language list (English, Hindi minimum)
+Accept button (disabled until selection)
+Validation:
+Must select one language
+Trigger:
+Tap â€œContinueâ€
+â†’ Navigate to Crop Selection
+Step 2 â€“ Crop Selection
+Multi-select crop cards
+Validation:
+At least 1 crop required
+Max 8 crops
+Trigger:
+Tap â€œContinueâ€
+â†’ Navigate to User Type
+
+Step 3 â€“ Farming Type
+Options:
+Field crops
+Trees
+Garden/Pots
+Trigger:â†’ Request Location Permission
+
+
+Step 4 â€“ Location Permission
+System permission popup
+IF allowed â†’ Save location
+IF denied â†’ Continue with limited features
+â†’ Navigate to Dashboard
+
+
+ERROR STATES
+No language selected â†’ Disable continue button
+No crop selected â†’ Show inline error
+Location denied â†’ Show banner: â€œRisk alerts limitedâ€
+
+
+EDGE CASES
+User closes app mid-onboarding â†’ Resume from last incomplete step
+App crashes â†’ Restart onboarding
+
+
+EXIT POINT
+Success â†’ DashboardAbandon â†’ App closed
+
+
+FLOW 2: Disease Detection (Main Feature)
+Goal: Detect crop diseaseEntry: Dashboard â†’ â€œTake Pictureâ€Frequency: High
+
+HAPPY PATH
+Step 1 â€“ Camera Screen
+Elements:
+Capture button
+Gallery upload
+Retake option
+Validation:
+Image must be clear (brightness + blur check)
+If blurry â†’ â€œImage unclear. Retake.â€
+â†’ On capture â†’ Model inference starts
+
+Step 2 â€“ Inference Running
+UI:
+Loading animation
+â€œAnalyzing cropâ€¦â€
+IF offline:
+Run local model
+IF online:
+Run local + optional server refinement
+
+Step 3 â€“ Result Screen
+Displays:
+Disease name
+Confidence %
+Risk badge (Low/Moderate/High)
+Advisory
+â€œRecheckâ€ button
+ERROR STATES
+Model crash â†’ â€œUnable to analyze. Try again.â€
+Low confidence (<60%) â†’ â€œLow confidence. Retake.â€
+Camera permission denied â†’ Show settings redirect
+
+EDGE CASES
+User presses back during inference â†’ Cancel safely
+Multiple rapid captures â†’ Queue only last one
+App minimized during inference â†’ Resume on return
+
+EXIT POINT
+Back â†’ DashboardRecheck â†’ Camera
+
+FLOW 3: Pest Detection
+Similar to disease detection but:
+Bounding boxes displayed
+If no pest detected â†’ Show green badge
+If multiple pests â†’ Show count
+
+FLOW 4: Risk Prediction (Online Mode)
+Entry: Dashboard (auto-trigger)
+
+HAPPY PATH
+Check internet
+Fetch weather data
+Generate risk score
+Display:
+Risk badge
+Advisory
+Preventive steps
+ERROR STATES
+API failure â†’ Show cached risk
+No internet â†’ â€œRisk prediction unavailable offlineâ€
+Location denied â†’ Prompt manual location entry
+
+
+FLOW 5: History & Log
+Entry: Dashboard â†’ History icon
+Displays:
+Last 20 predictions
+Offline available
+Error:
+No history â†’ â€œNo past predictions yetâ€
+
+
+
+FLOW 6: Pesticide Calculator
+Entry: Tools section
+Steps:
+Select crop
+Enter field size
+Calculate dosage
+Error:
+Invalid numeric input â†’ Inline validation
+
+
+
+
+
+
+
+3. NAVIGATION MAP
+App Root
+â”‚
+â”œâ”€â”€ Onboarding
+â”‚   â”œâ”€â”€ Language Selection
+â”‚   â”œâ”€â”€ Crop Selection
+â”‚   â”œâ”€â”€ Farming Type
+â”‚   â””â”€â”€ Location Permission
+â”‚
+â”œâ”€â”€ Dashboard
+â”‚   â”œâ”€â”€ Take Picture
+â”‚   â”‚   â”œâ”€â”€ Camera
+â”‚   â”‚   â””â”€â”€ Result Screen
+â”‚   â”‚
+â”‚   â”œâ”€â”€ Pest Detection
+â”‚   â”œâ”€â”€ Risk Details
+â”‚   â”œâ”€â”€ History
+â”‚   â”œâ”€â”€ Tools
+â”‚   â”‚   â”œâ”€â”€ Pesticide Calculator
+â”‚   â”‚   â””â”€â”€ Fertilizer Calculator
+â”‚   â””â”€â”€ Settings
+â”‚
+â””â”€â”€ Error Screens
+    â”œâ”€â”€ Offline Mode
+    â”œâ”€â”€ API Failure
+    â””â”€â”€ Model Failure
+
+
+
+
+Navigation Rules
+No login required
+Onboarding mandatory first launch
+Back button preserves state
+Camera state resets on exit
+
+4. SCREEN INVENTORY
+
+Screen: Dashboard
+Route: /dashboardAccess: Public
+Purpose:
+Central hub
+Key Elements:
+Risk card
+Take Picture CTA
+History shortcut
+States:
+Online risk
+Offline mode
+Loading
+Error
+
+Screen: Camera
+Route: /cameraAccess: Public
+States:
+Idle
+Loading
+Error
+
+
+Screen: Result
+Route: /result
+States:
+Success
+Low confidence
+Error
+
+Screen: Settings
+Language change
+Crop preference update
+Permission status
+
+5. DECISION POINTS
+
+Authentication
+No google login required for now later out of scope (Currently we use a local database like supabase or something like that is free of cost and will help us store some information of the user to process on the server side like location weather land parcel area type of soil region etc.
+
+Internet Detection
+IF internet = available
+THEN fetch weather & enable risk prediction
+ELSE run offline-only detection
+
+Confidence Handling
+IF confidence < 60%
+THEN show "Low Confidence" banner
+ELSE show normal result
+Location Permission
+IF location denied
+THEN disable risk alerts
+ELSE enable risk scoring
+
+6. ERROR HANDLING
+
+Network Offline
+Display:
+â€œOffline Mode Activeâ€Actions:
+Continue detection
+Disable risk refreshRecovery:
+Auto sync when online
+
+Server 500 Error
+Display:
+â€œServer unavailableâ€Action:
+Retry buttonFallback:
+Show cached risk
+
+Model Failure
+Display:
+â€œUnable to analyze imageâ€Action:
+Retake image
+
+Permission Denied
+Display:
+Settings redirect option
+
+
+
+
+7. RESPONSIVE BEHAVIOR
+Primary: Mobile-first
+Bottom navigation
+One major action per screen
+Large touch targets
+Tablet:
+Same layout
+Increased grid density
+Desktop:
+Not supported in MVP
+
+8. ANIMATIONS & TRANSITIONS
+Page Transition:
+Fade in (250ms)
+Modal:
+Slide up (200ms)
+Loading:
+Circular spinner
+Success:
+Checkmark fade animation
+Button:
+Scale down on press (0.95)
+
+What This Does
+Prevents AI from inventing random navigation
+Defines every success + failure path
+Covers offline logic explicitly
+Hackathon demo safe
+Matches PRD feature scope
+

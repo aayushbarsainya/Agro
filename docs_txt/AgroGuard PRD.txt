@@ -1,0 +1,230 @@
+﻿AgroGuard AI â€“ Product Requirements Document
+1. PROBLEM STATEMENT
+Small and mid-scale farmers face delayed detection of crop pests and diseases, leading to preventable yield loss and excessive pesticide usage. Most existing solutions:
+Require stable internet connectivity
+Provide detection but not early risk prediction
+Lack localized environmental context
+Are not optimized for low-end Android devices
+Overwhelm farmers with complex interfaces
+Farmers need a lightweight, offline-capable Android application that:
+Detects crop diseases and pests from images
+Provides early risk alerts using weather and location context
+Offers clear, actionable recommendations
+Works reliably in low-connectivity rural environments
+
+2. GOALS & OBJECTIVES (SMART)
+Enable farmers to detect crop disease/pest within 10 seconds of image capture on Android devices with â‰¤4GB RAM.
+Provide early outbreak risk alerts with at least 3-day prediction horizon for supported crops.
+Ensure core detection functionality works 100% offline.
+Reduce pesticide misuse risk by providing dosage guidance with clear numeric recommendations.
+Achieve >85% classification accuracy on validation dataset for rice disease model before hackathon demo.
+
+3. SUCCESS METRICS
+â‰¤10 seconds average inference time on mid-range Android device
+â‰¥85% model validation accuracy (rice disease classification)
+â‰¥90% successful offline detection execution rate
+â‰¥80% advisory generation within 3 seconds (online mode)
+100% crash-free session rate during demo
+4. TARGET PERSONAS
+Persona 1: Ramesh â€“ Small-Scale Rice Farmer
+Age: 42
+Location: Rural Maharashtra
+Education: High school
+Owns: 3 acres rice field
+Device: Mid-range Android (4GB RAM)
+Internet: Intermittent
+
+Pain Points
+Cannot identify disease early
+Overuses pesticides due to uncertainty
+No immediate expert support
+Goals
+Detect disease early
+Get clear, simple advice
+Reduce input costs
+Technical ProficiencyLow to moderate
+
+Persona 2: Aarti â€“ Progressive Multi-Crop Farmer
+Age: 29
+Location: Semi-rural Karnataka
+Education: Graduate
+Grows: Rice + vegetables
+Device: Good Android device
+Internet: Mostly available
+Pain Points
+Wants predictive alerts
+Needs localized advisory
+Seeks cost optimization
+Goals
+Prevent outbreaks before spread
+Optimize pesticide use
+Track risk trends
+Technical ProficiencyModerate to high
+
+5. FEATURES & REQUIREMENTS
+P0 â€“ MUST HAVE (MVP)
+Feature 1: Image-Based Disease Detection
+Description:Users capture crop leaf image to classify disease.
+User Story:As a farmer, I want to capture an image of my crop so that I can instantly know if it has a disease.
+Acceptance Criteria:
+Image captured via camera or gallery
+Model runs offline if no internet
+Result displayed within 10 seconds
+Confidence score shown (numeric)
+If prediction confidence <60%, display â€œLow confidence â€“ retake imageâ€
+Success Metric:â‰¥85% validation accuracy, â‰¤10s inference time
+
+Feature 2: Pest Detection
+User Story:As a farmer, I want to detect visible pests in my crop so that I can act before spread.
+Acceptance Criteria:
+Bounding box displayed on pest
+Offline detection available
+If no pest detected, show â€œNo pest detectedâ€
+Multiple pest handling supported
+Success Metric:Detection accuracy â‰¥80% on validation dataset
+Feature 3: Offline Mode
+User Story:As a farmer with weak internet, I want detection to work without connectivity.
+Acceptance Criteria:
+App detects internet availability
+Runs model locally when offline
+Syncs predictions when internet returns
+Stores last 10 offline predictions locally
+Success Metric:100% offline functionality availability
+Feature 4: Weather-Based Risk Alert (Online Mode)
+User Story:As a farmer, I want outbreak risk alerts so that I can take preventive measures.
+Acceptance Criteria:
+Location permission requested once
+Risk score displayed (Low/Moderate/High)
+Risk updated when internet available
+Advisory shown only when risk â‰¥ Moderate
+Success Metric:Risk generated within 3 seconds in online mode
+Feature 5: Actionable Advisory
+User Story:As a farmer, I want simple step-by-step guidance so that I know what to do next.
+Acceptance Criteria:
+Advisory includes:
+Recommended action
+Dosage amount
+Safety precaution
+Text displayed in simple language
+No technical jargon
+Success Metric:100% prediction cases show advisory
+
+P1 â€“ SHOULD HAVE
+Feature 6: Multilingual Support
+Acceptance Criteria:
+English + Hindi minimum
+Language selectable in onboarding
+All advisory content translated
+Feature 7: History & Prediction Log
+Acceptance Criteria:
+Last 20 predictions stored
+Offline accessible
+Date + crop + risk stored
+Feature 8: Pesticide Dosage Calculator
+Acceptance Criteria:
+User inputs field size
+App calculates numeric dosage
+Units clearly displayed
+P2 â€“ NICE TO HAVE
+Community discussion forum
+Crop marketplace
+Satellite imagery integration
+Voice-based advisory
+Seasonal trend analytics
+E-commerce marketplace (Later)
+Chat-based live agronomist support 
+6. EXPLICITLY OUT OF SCOPE
+iOS app
+Real-time drone integration
+Government subsidy integration
+Social media feed
+IoT hardware integration
+Full supply chain tracking
+7. USER SCENARIOS
+
+Scenario 1: Offline Disease Detection
+Context: Farmer in field without internet
+Steps:
+Opens app
+Captures rice leaf image
+Model runs locally
+Result displayed
+Advisory shown
+Edge Cases:
+Blurry image â†’ â€œRetake Imageâ€
+Model fails â†’ â€œUnable to analyzeâ€
+Outcome:Farmer receives actionable guidance within 10 seconds.
+
+Scenario 2: Online Risk Prediction
+Context: Internet available
+Steps:
+User opens dashboard
+Location detected
+Weather data fetched
+Risk score generated
+Advisory displayed
+Edge Cases:
+Location denied â†’ Manual entry required
+API failure â†’ Display last cached risk
+
+
+
+
+Scenario 3: Low Confidence Case
+Context: Unclear image
+Steps:
+Image captured
+Confidence <60%
+App prompts re-capture
+Outcome:Avoids misleading prediction
+
+8. NON-FUNCTIONAL REQUIREMENTS
+Performance:
+â‰¤10 sec inference
+App size â‰¤150MB
+Memory usage â‰¤500MB
+Security:
+No raw image stored permanently
+Location stored only locally
+HTTPS for all API calls
+Accessibility:
+Font size adjustable
+High contrast mode available
+Scalability:
+Architecture must support additional crops without UI redesign
+
+
+9. DEPENDENCIES & CONSTRAINTS
+Dependencies:
+Android platform
+Weather API service
+Gemini API (optional)
+Server backend availability
+Constraints:
+Offline-first requirement
+Limited server resources
+Limited training data
+
+10. TIMELINE
+MVP (Before Hackathon)
+Includes:
+Offline detection
+Pest detection
+Basic advisory
+Risk score (online)
+Android app
+English + Hindi
+V1.0 (Post Hackathon)
+Includes:
+Multi-language full support
+Advanced analytics
+Crop expansion
+Improved advisory intelligence
+This PRD is:
+Specific
+Measurable
+Testable
+Scope-controlled
+Hackathon-optimized
+AI-generation safe
+

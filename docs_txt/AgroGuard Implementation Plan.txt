@@ -1,0 +1,225 @@
+﻿AgroGuard AI â€“ Step-by-Step Implementation Plan
+
+0. OVERALL STRATEGY
+Build in vertical slices, not layers.
+Meaning:
+Each milestone should produce something testable in Expo Go.
+No building everything blindly and testing at end.
+Development Order:
+App Skeleton
+Navigation
+UI Components
+Offline Core Detection Flow
+Backend APIs
+Weather + Risk
+Advisory
+Sync Logic
+Hardening & Testing
+
+PHASE 1 â€“ PROJECT INITIALIZATION
+
+Step 1.1 â€“ Expo Project Setup
+Deliverable:
+Expo SDK 50 project initialized
+TypeScript configured
+Folder structure created
+Test:
+App runs in Expo Go on Android device
+Success Criteria:
+No red screen errors
+Clean blank screen renders
+Dependency:
+None
+
+Step 1.2 â€“ Install Dependencies (Exact Versions from TECH_STACK.md)
+Install:
+react-navigation
+zustand
+axios
+expo-camera
+expo-location
+async-storage
+netinfo
+onnxruntime-react-native
+Test:
+App builds successfully in Expo Go
+Success Criteria:
+All imports resolve
+No Metro bundler errors
+
+PHASE 2 â€“ CORE NAVIGATION
+
+Step 2.1 â€“ Setup Navigation Structure
+Implement:
+Onboarding Stack
+Main Stack
+Camera Screen
+Dashboard Screen
+Result Screen
+History Screen
+Settings Screen
+Test:
+Manual navigation through screens
+Success Criteria:
+Back button works correctly
+No navigation crashes
+
+PHASE 3 â€“ DESIGN SYSTEM IMPLEMENTATION
+
+Step 3.1 â€“ Implement Design Tokens
+Create:
+colors.ts
+spacing.ts
+typography.ts
+Test:
+Dashboard renders with proper theme
+Success Criteria:
+Colors match FRONTEND_GUIDELINES.md
+Typography consistent
+
+Step 3.2 â€“ Build Core Components
+Build:
+PrimaryButton
+RiskBadge
+Card
+InputField
+OfflineBanner
+Test:
+Component story screen showing all variants
+Success Criteria:
+Disabled states work
+Loading states work
+
+PHASE 4 â€“ OFFLINE DETECTION FLOW
+
+Step 4.1 â€“ Camera Integration
+Implement:
+Camera permission handling
+Image capture
+Blur detection validation
+Test:
+Capture image on real Android device
+Success Criteria:
+Camera works inside Expo Go
+
+Step 4.2 â€“ ONNX Model Integration
+Implement:
+Load ONNX model
+Run inference locally
+Return dummy classification first
+Replace with real model
+Test:
+Model runs offline
+Success Criteria:
+Inference â‰¤10 seconds
+Dependency:
+Model provided by ML team
+
+Step 4.3 â€“ Result Screen Integration
+Display:
+Disease name
+Confidence %
+Risk badge placeholder
+Test:
+Works offline
+Success Criteria:
+Confidence displayed
+No crash on invalid input
+
+PHASE 5 â€“ BACKEND IMPLEMENTATION
+
+Step 5.1 â€“ FastAPI Setup
+Implement:
+/health
+/weather
+/risk
+/advisory
+Test:
+API responds via Postman
+Success Criteria:
+JSON responses valid
+
+Step 5.2 â€“ Weather Integration
+Integrate:
+OpenWeather API
+Redis caching
+Test:
+Weather returned within 3 seconds
+
+Step 5.3 â€“ Risk Engine Logic
+Implement rule engine exactly as in BACKEND_STRUCTURE.md
+Test:
+Input sample values
+Validate risk level
+Success Criteria:
+Always returns Low/Moderate/High
+
+PHASE 6 â€“ APP + BACKEND INTEGRATION
+
+Step 6.1 â€“ API Client Integration
+Implement:
+Axios instance
+Interceptors
+Error handling
+Test:
+Weather + Risk fetch works
+Success Criteria:
+Graceful error handling
+
+Step 6.2 â€“ Offline Sync Logic
+Implement:
+NetInfo listener
+Queue unsynced predictions
+Sync on reconnect
+Test:
+Turn off WiFi
+Use detection
+Turn on WiFi
+Sync occurs
+Success Criteria:
+No data loss
+
+PHASE 7 â€“ ADVISORY SYSTEM
+
+Step 7.1 â€“ Rule-Based Advisory
+Implement:
+Basic static advisory logic
+Test:
+Advisory always returned
+
+Step 7.2 â€“ Gemini API Integration
+Implement:
+Call Gemini
+Fallback to rule-based
+Test:
+Disable Gemini â†’ fallback works
+
+PHASE 8 â€“ TESTING & HARDENING
+
+Step 8.1 â€“ Offline Testing
+Test:
+Airplane mode
+Detection works
+Risk disabled gracefully
+
+Step 8.2 â€“ Performance Testing
+Measure:
+Inference time
+API response time
+Memory usage
+
+Step 8.3 â€“ Edge Case Testing
+Test:
+Low confidence
+Blurry image
+Location denied
+API failure
+
+FINAL SUCCESS CHECKLIST
+App works fully offline for detection
+Risk prediction works online
+Advisory always shown
+No crashes
+Clean UI
+Expo Go compatible
+
